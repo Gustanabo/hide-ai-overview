@@ -56,6 +56,12 @@
     // de bloco na página). Esconder só esse wrapper remove o bloco inteiro —
     // inclusive vídeos embutidos no overview de séries/anime — sem engolir
     // conteúdo alheio nem deixar espaço vazio de wrappers maiores (ex: div.MjjYud).
+    //
+    // Além disso, cobre o caso em que o título do IA está fora da section
+    // (como irmão, ex: div.XqFnDf > [div.SGF5Lb título] + [section.bzXtMb
+    // conteúdo]). Nesse caso nenhum ancestral tem a classe bzXtMb, então
+    // verificamos se o ancestral atual contém um section.bzXtMb: se sim, ele
+    // é o container comum do overview inteiro.
     const WRAPPER_CLASSES = ['ULSxyf', 'SLPe5b', 'bzXtMb'];
 
     let current = el;
@@ -67,6 +73,9 @@
             return current;
           }
         }
+      }
+      if (current.querySelector && current.querySelector('.bzXtMb') !== null) {
+        return current;
       }
       current = current.parentElement;
     }
