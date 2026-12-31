@@ -99,11 +99,22 @@
       });
     });
 
-    // Modo IA do Google: o textarea de input ("Pergunte o que quiser") e a
-    // área de transcrição ao vivo ficam dentro do container do overview.
+    // Modo IA do Google: o textarea de input ("Pergunte o que quiser"), a
+    // área de transcrição ao vivo e o botão "Mostrar mais" (quando o
+    // resultado está colapsado) ficam dentro do container do overview.
     // Sobe pelos pais até encontrar o div.pxiwBd, que envolve o bloco
     // inteiro (título + conteúdo + vídeo), e esconde esse container.
-    document.querySelectorAll('textarea.ITIRGe, .pRjbAe.hJaTBe.Z3UdVc').forEach(function (el) {
+    const START_SELECTORS = [
+      'textarea.ITIRGe',
+      '.pRjbAe.hJaTBe.Z3UdVc',
+      'span'
+    ];
+
+    document.querySelectorAll(START_SELECTORS.join(', ')).forEach(function (el) {
+      // Para spans, só considera se for o texto "Mostrar mais"
+      if (el.tagName === 'SPAN' && (!el.textContent || el.textContent.indexOf('Mostrar mais') === -1)) {
+        return;
+      }
       let current = el;
       while (current && current.parentElement && current.parentElement !== document.documentElement) {
         if (current.tagName === 'DIV' && current.classList.contains('pxiwBd')) {
