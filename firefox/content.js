@@ -98,6 +98,24 @@
         }
       });
     });
+
+    // Modo IA do Google: o textarea de input ("Pergunte o que quiser") e a
+    // área de transcrição ao vivo ficam dentro do container do overview.
+    // Sobe pelos pais até encontrar o div.pxiwBd, que envolve o bloco
+    // inteiro (título + conteúdo + vídeo), e esconde esse container.
+    document.querySelectorAll('textarea.ITIRGe, .pRjbAe.hJaTBe.Z3UdVc').forEach(function (el) {
+      let current = el;
+      while (current && current.parentElement && current.parentElement !== document.documentElement) {
+        if (current.tagName === 'DIV' && current.classList.contains('pxiwBd')) {
+          if (hiddenElements.indexOf(current) === -1) {
+            current.style.display = 'none';
+            hiddenElements.push(current);
+          }
+          break;
+        }
+        current = current.parentElement;
+      }
+    });
   }
 
   function showAll() {
