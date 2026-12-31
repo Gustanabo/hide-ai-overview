@@ -3,11 +3,10 @@
   // O Google muda essas classes com frequência; se parar de funcionar,
   // inspecione o elemento na página e adicione o novo seletor aqui.
   const SELECTORS = [
-    '.AIOverview',
-    '.ai-overview',
-    '[data-ai-overview]',
-    '.AI-generated',
-    '.ULSxyf'
+    '.ULSxyf',
+    '.SLPe5b',
+    '.SGF5Lb',
+    '.bzXtMb'
   ];
 
   // Termos usados para detectar o bloco por texto (fallback)
@@ -38,22 +37,58 @@
 
   function isAiOverview(el) {
     // Só esconde se tiver texto de IA e NÃO tiver link de vídeo
-    return hasAiText(el) && !hasVideoLink(el);
+    if (!hasAiText(el) || hasVideoLink(el)) {
+      return false;
+    }
+    // Nunca esconde nada dentro de #botstuff (resultados sobre o termo "AI Overview"
+    // em si, não o bloco da IA da pesquisa).
+    let current = el;
+    while (current && current.parentElement && current.parentElement !== document.documentElement) {
+      if (current.id === 'botstuff') {
+        return false;
+      }
+      current = current.parentElement;
+    }
+    return true;
+  }
+
+  function findBlockContainer(el) {
+    // Começa no elemento que contém o título do AI Overview (ex: div.SGF5Lb com
+    // "Visão geral criada por IA") e sobe pelos pais até encontrar o primeiro
+    // div.ULSxyf ou div.SLPe5b, que são os wrappers específicos do bloco de IA
+    // (o Google varia essa classe conforme a posição na página). Esconder só
+    // esse div remove o bloco por completo sem engolir conteúdo alheio nem
+    // deixar espaço vazio de wrappers maiores (ex: div.MjjYud).
+    const WRAPPER_CLASSES = ['ULSxyf', 'SLPe5b'];
+
+    let current = el;
+    while (current && current.parentElement && current.parentElement !== document.documentElement) {
+      if (current.tagName === 'DIV' && current.classList) {
+        const classes = current.classList;
+        for (let i = 0; i < classes.length; i++) {
+          if (WRAPPER_CLASSES.indexOf(classes[i]) !== -1) {
+            return current;
+          }
+        }
+      }
+      current = current.parentElement;
+    }
+    return el;
   }
 
   function hideAIOverview() {
     if (!enabled) return;
 
-    // 1. Seletores CSS diretos (específicos do AI Overview)
     SELECTORS.forEach(function (sel) {
       document.querySelectorAll(sel).forEach(function (el) {
-        // .ULSxyf é usado também por vídeos; só esconde se for AI Overview
-        if (sel === '.ULSxyf' && !isAiOverview(el)) {
+        // Só esconde se realmente for AI Overview (evita esconder vídeos etc.)
+        if (!isAiOverview(el)) {
           return;
         }
-        if (hiddenElements.indexOf(el) === -1) {
-          el.style.display = 'none';
-          hiddenElements.push(el);
+        const container = findBlockContainer(el);
+        if (hiddenElements.indexOf(container) === -1) {
+          container.style.display = 'none';
+          hiddenElements.push(container);
         }
       });
     });
