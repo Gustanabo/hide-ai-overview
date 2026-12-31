@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Hide AI Overview",
+  "version": "1.0.0",
+  "description": "Esconde o bloco AI Overview (Visão Geral da IA) das buscas do Google",
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.google.com/search*",
+        "*://www.google.com.br/search*",
+        "*://www.google.*/search*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ]
+}
