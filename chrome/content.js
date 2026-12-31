@@ -29,15 +29,11 @@
     });
   }
 
-  function hasVideoLink(el) {
-    // Vídeos no Google costumam ter links para /watch (YouTube) dentro do bloco
-    return el.querySelector('a[href*="/watch"]') !== null ||
-           el.querySelector('a[href*="youtube.com/watch"]') !== null;
-  }
-
   function isAiOverview(el) {
-    // Só esconde se tiver texto de IA e NÃO tiver link de vídeo
-    if (!hasAiText(el) || hasVideoLink(el)) {
+    // Só esconde se tiver texto de IA. A seção de Vídeos do Google não traz
+    // termos como "AI Overview" / "Visão geral criada por IA", então ela não
+    // é atingida por esse filtro e continua visível.
+    if (!hasAiText(el)) {
       return false;
     }
     // Nunca esconde nada dentro de #botstuff (resultados sobre o termo "AI Overview"
@@ -55,15 +51,16 @@
   function findBlockContainer(el) {
     // Começa no elemento que contém o título do AI Overview (ex: div.SGF5Lb com
     // "Visão geral criada por IA") e sobe pelos pais até encontrar o primeiro
-    // div.ULSxyf ou div.SLPe5b, que são os wrappers específicos do bloco de IA
-    // (o Google varia essa classe conforme a posição na página). Esconder só
-    // esse div remove o bloco por completo sem engolir conteúdo alheio nem
-    // deixar espaço vazio de wrappers maiores (ex: div.MjjYud).
-    const WRAPPER_CLASSES = ['ULSxyf', 'SLPe5b'];
+    // wrapper específico do bloco de IA: div.ULSxyf, div.SLPe5b ou
+    // section.bzXtMb (o Google varia essas classes conforme a posição e o tipo
+    // de bloco na página). Esconder só esse wrapper remove o bloco inteiro —
+    // inclusive vídeos embutidos no overview de séries/anime — sem engolir
+    // conteúdo alheio nem deixar espaço vazio de wrappers maiores (ex: div.MjjYud).
+    const WRAPPER_CLASSES = ['ULSxyf', 'SLPe5b', 'bzXtMb'];
 
     let current = el;
     while (current && current.parentElement && current.parentElement !== document.documentElement) {
-      if (current.tagName === 'DIV' && current.classList) {
+      if (current.classList) {
         const classes = current.classList;
         for (let i = 0; i < classes.length; i++) {
           if (WRAPPER_CLASSES.indexOf(classes[i]) !== -1) {
