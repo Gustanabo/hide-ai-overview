@@ -172,6 +172,4 @@
     subtree: true
   });
 
-  // Verifica o storage periodicamente para atualizar o toggle em tempo real
-  setInterval(loadState, 1000);
 })();
